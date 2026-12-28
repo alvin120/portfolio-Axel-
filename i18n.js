@@ -2602,8 +2602,67 @@ function t(lang, key) {
   return (T[lang] && T[lang][key]) ? T[lang][key] : (T.fr[key] || '');
 }
 
+/* Page « international » : une adresse par langue, pour que Google puisse
+   indexer chaque version. Le wolof et le lingala renvoient au français.
+   Une page qui porte data-page-lang est rédigée dans cette langue : on n'y
+   applique pas une autre langue, on ouvre la page correspondante. */
+const INTL_PAGES = {
+  fr: 'developpeur-web-international.html',
+  en: 'web-developer-international.html',
+  es: 'desarrollador-web-internacional.html',
+  pt: 'desenvolvedor-web-internacional.html',
+  de: 'webentwickler-international.html',
+  it: 'sviluppatore-web-internazionale.html',
+  nl: 'webontwikkelaar-internationaal.html',
+  pl: 'programista-stron-internetowych.html',
+  ru: 'veb-razrabotchik.html',
+  zh: 'web-developer-zh.html',
+  ja: 'web-developer-ja.html',
+  ko: 'web-developer-ko.html',
+};
+const INTL_LINK_TEXT = {
+  en: 'International projects: see my services',
+  es: 'Proyectos internacionales: ver mis servicios',
+  pt: 'Projetos internacionais: ver meus serviços',
+  de: 'Internationale Projekte: meine Leistungen ansehen',
+  it: 'Progetti internazionali: scopri i miei servizi',
+  nl: 'Internationale projecten: bekijk mijn diensten',
+  pl: 'Projekty międzynarodowe: zobacz moje usługi',
+  ru: 'Международные проекты: мои услуги',
+  zh: '国际项目：查看我的服务',
+  ja: '海外プロジェクト：サービスを見る',
+  ko: '해외 프로젝트: 서비스 보기',
+};
+const PAGE_LANG = document.documentElement.dataset.pageLang || '';
+let introIntlFr = null;
+
+function applyIntl(lang) {
+  const cible = INTL_PAGES[lang] || INTL_PAGES.fr;
+
+  // Accueil : phrase française d'origine, ou lien vers la page traduite
+  const p = document.querySelector('[data-intl-home]');
+  if (p) {
+    if (introIntlFr === null) introIntlFr = p.innerHTML;
+    if (INTL_LINK_TEXT[lang]) {
+      const a = document.createElement('a');
+      a.href = cible;
+      a.textContent = INTL_LINK_TEXT[lang];
+      p.replaceChildren(a);
+    } else {
+      p.innerHTML = introIntlFr;
+    }
+  }
+
+  // Autres liens vers la page, sauf la liste des langues
+  const pages = Object.values(INTL_PAGES);
+  document.querySelectorAll('a[href]:not([data-lang-link])').forEach(a => {
+    if (pages.includes(a.getAttribute('href'))) a.setAttribute('href', cible);
+  });
+}
+
 function apply(lang) {
   const d = document;
+  applyIntl(lang);
 
   // Sélecteurs directs (try-catch par entrée : un sélecteur invalide ne bloque pas la suite)
   SELMAP.forEach(({ s, k }) => {
@@ -2650,6 +2709,11 @@ function apply(lang) {
 function setLang(lang) {
   if (!T[lang]) lang = 'fr';
   localStorage.setItem('i18n_lang', lang);
+  if (PAGE_LANG) {
+    const cible = INTL_PAGES[lang] ? lang : 'fr';
+    if (cible !== PAGE_LANG) location.href = INTL_PAGES[cible];
+    return;
+  }
   apply(lang);
 }
 
@@ -2721,7 +2785,14 @@ function createSwitcher(lang) {
    hasOwnProperty évite qu'une valeur comme "__proto__" ou "constructor"
    remonte la chaîne de prototypes et casse LANGS[lang].flag. */
 const stored = localStorage.getItem('i18n_lang');
-const lang = (stored && Object.prototype.hasOwnProperty.call(LANGS, stored)) ? stored : 'fr';
+const storedOk = stored && Object.prototype.hasOwnProperty.call(LANGS, stored);
+const lang = PAGE_LANG || (storedOk ? stored : 'fr');
+// Arrivée directe sur une page traduite : le reste du site suit la même langue
+if (PAGE_LANG && !storedOk) localStorage.setItem('i18n_lang', PAGE_LANG);
+// Clic sur la liste des langues : même effet que le sélecteur
+document.querySelectorAll('[data-lang-link]').forEach(a => {
+  a.addEventListener('click', () => localStorage.setItem('i18n_lang', a.hreflang));
+});
 createSwitcher(lang);
 apply(lang);
 
