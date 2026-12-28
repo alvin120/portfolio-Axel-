@@ -160,7 +160,7 @@
         {
             id: 'localisation',
             keywords: ['ou es tu', 'ou habite', 'localisation', 'base', 'situe', 'ville', 'a distance', 'remote', 'teletravail', 'lyon', 'france', 'guyane', 'cayenne', 'deplacement'],
-            answer: '📍 Axel est basé en <strong>France</strong> (région de Lyon, Auvergne-Rhône-Alpes) et travaille à distance avec des clients partout.\n\nIl a de fortes attaches avec la <strong>Guyane</strong>, où il a travaillé dans le tourisme et pour laquelle il a réalisé plusieurs projets (Guyane Code, Lycée de Guyane, Wapa Lodge).\n\nLa distance n\'est pas un problème : échanges par visio, email ou téléphone.'
+            answer: '📍 Axel est basé en <strong>Guyane française</strong> (Rémire-Montjoly) et reste flexible : il travaille à distance avec des clients partout, en Outre-mer, dans les pays francophones et à l\'international.\n\nIl connaît bien le territoire : il y a travaillé dans le tourisme et a réalisé plusieurs projets qui lui sont liés (Guyane Code, Lycée de Guyane, Wapa Lodge).\n\nLa distance n\'est pas un problème : échanges par visio, email ou téléphone, à des horaires qui vous conviennent.'
         },
 
         /* ── Technique ────────────────────────── */
